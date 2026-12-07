@@ -125,7 +125,13 @@ fn main() {
         // Mirrors GC::PrimitiveStorage::default_cage_size.
         primitive_storage_cage_offset_mask: 4 * TIB - 1,
         // Instrumented frames need more room before the stack is considered exhausted.
-        vm_stack_space_limit: if address_sanitizer { 96 * KIB } else { 32 * KIB },
+        vm_stack_space_limit: if address_sanitizer {
+            96 * KIB
+        } else if matches!(target.object_format, flapc::ObjectFormat::Coff) {
+            64 * KIB
+        } else {
+            32 * KIB
+        },
     };
     println!(
         "cargo:rustc-env=LIBJS_RUNTIME_HEAP_REGION_OFFSET_MASK={}",
